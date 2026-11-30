@@ -41,7 +41,14 @@ export function LoginPage({ onSuccess }: Props) {
     <div className="login-shell">
       <div className="login-card">
         <div className="login-brand">
-          <i className="logo-mark">R</i>
+          <img
+            className="logo-mark"
+            src="/brand/relayguy-avatar-circle-1024.png"
+            alt=""
+            width={40}
+            height={40}
+            draggable={false}
+          />
           <div>
             <b className="wordmark">RelayGuy</b>
             <span className="login-sub">Admin</span>

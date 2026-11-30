@@ -57,7 +57,14 @@ export function DashboardPage({ name, email, onLogout }: Props) {
     <div className="shell">
       <aside className="rail">
         <div className="logo">
-          <i>R</i>
+          <img
+            className="logo-mark"
+            src="/brand/relayguy-avatar-circle-1024.png"
+            alt=""
+            width={30}
+            height={30}
+            draggable={false}
+          />
           <span>RelayGuy</span>
         </div>
         <nav className="nav">
