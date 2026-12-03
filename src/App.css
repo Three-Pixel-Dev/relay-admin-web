@@ -74,29 +74,35 @@
   height: 40px;
 }
 
+.nav button,
 .nav a {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 11px 12px;
   border-radius: var(--r-md);
   color: var(--muted);
   font-weight: 600;
   font-size: 14px;
+  text-align: left;
   transition: background 0.12s, color 0.12s;
 }
 
+.nav button svg,
 .nav a svg {
   width: 19px;
   height: 19px;
   flex: none;
 }
 
+.nav button:hover,
 .nav a:hover {
   background: var(--ink-2);
   color: var(--text);
 }
 
+.nav button.on,
 .nav a.on {
   background: var(--card);
   color: var(--text);
@@ -255,6 +261,211 @@
 .chip.lilac {
   background: rgba(199, 180, 255, 0.16);
   color: var(--lilac);
+}
+
+.chip.mint {
+  background: rgba(18, 136, 90, 0.12);
+  color: var(--mint);
+}
+
+.chip.sky {
+  background: rgba(36, 112, 189, 0.12);
+  color: var(--sky);
+}
+
+.chip.coral {
+  background: rgba(212, 72, 42, 0.12);
+  color: var(--coral);
+}
+
+.chip.tiny {
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.page-head {
+  margin-bottom: 4px;
+}
+
+.summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.summary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: border-color 0.12s, background 0.12s, color 0.12s, transform 0.08s;
+}
+
+.summary-chip b {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.summary-chip:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.summary-chip.on {
+  background: var(--sun);
+  border-color: var(--sun);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.summary-chip.on b {
+  color: var(--sun-ink);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.search-form {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: min(100%, 280px);
+}
+
+.search-form input[type="search"] {
+  max-width: 360px;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inline-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.inline-filter select {
+  font: inherit;
+  color: var(--text);
+  background: var(--ink-2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  outline: none;
+}
+
+.inline-filter select:focus {
+  border-color: var(--sun);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--ink);
+}
+
+.subscribers-tbl th,
+.subscribers-tbl td {
+  vertical-align: middle;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #1b1b1b, #3a3a3a);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+
+.person-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.person-text b {
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stack-tiny {
+  display: grid;
+  gap: 2px;
+}
+
+.empty-cell {
+  padding: 36px 16px !important;
+  text-align: center;
+}
+
+.empty-cell b {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.tile-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  border-radius: var(--r-lg);
+}
+
+.tile-btn .tile {
+  height: 100%;
 }
 
 .between {
@@ -499,12 +710,24 @@ table.tbl tr:last-child td {
     width: 100%;
   }
 
+  .nav button,
   .nav a {
     flex: 1;
     flex-direction: column;
     gap: 4px;
     font-size: 11px;
     padding: 8px 6px;
+    width: auto;
+    text-align: center;
+  }
+
+  .summary-chip {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: space-between;
+  }
+
+  .pager {
+    justify-content: space-between;
   }
 
   .content {

@@ -47,6 +47,37 @@ export interface AdminMetrics {
   youtube: YoutubeContext
 }
 
+export interface AdminSubscriberRow {
+  subscriptionId: number
+  userId: number
+  name: string
+  email: string
+  plan: string
+  status: string
+  cancelAtPeriodEnd: boolean
+  currentPeriodStart: string | null
+  currentPeriodEnd: string | null
+  canceledAt: string | null
+  createdAt: string | null
+  googleLinked: boolean
+}
+
+export interface AdminSubscribersResponse {
+  items: AdminSubscriberRow[]
+  total: number
+  page: number
+  size: number
+  totalPages: number
+  summary: {
+    total: number
+    active: number
+    trialing: number
+    pastDue: number
+    canceled: number
+    expired: number
+  }
+}
+
 export function isAdminRole(role: string | undefined | null): boolean {
   return (role || "").toUpperCase() === "ADMIN"
 }
