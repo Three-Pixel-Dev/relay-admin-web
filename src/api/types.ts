@@ -47,11 +47,24 @@ export interface AdminMetrics {
   youtube: YoutubeContext
 }
 
+/** Unique subscriber user + latest subscription snapshot. */
 export interface AdminSubscriberRow {
-  subscriptionId: number
   userId: number
   name: string
   email: string
+  googleLinked: boolean
+  joinedAt: string | null
+  subscriptionCount: number
+  latestSubscriptionId: number | null
+  plan: string
+  status: string
+  cancelAtPeriodEnd: boolean
+  currentPeriodEnd: string | null
+  canceledAt: string | null
+}
+
+export interface AdminSubscriptionHistoryItem {
+  subscriptionId: number
   plan: string
   status: string
   cancelAtPeriodEnd: boolean
@@ -59,7 +72,16 @@ export interface AdminSubscriberRow {
   currentPeriodEnd: string | null
   canceledAt: string | null
   createdAt: string | null
+}
+
+export interface AdminSubscriberDetail {
+  userId: number
+  name: string
+  email: string
   googleLinked: boolean
+  joinedAt: string | null
+  current: AdminSubscriberRow
+  history: AdminSubscriptionHistoryItem[]
 }
 
 export interface AdminSubscribersResponse {

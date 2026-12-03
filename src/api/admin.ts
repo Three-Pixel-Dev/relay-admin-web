@@ -1,5 +1,11 @@
 import { apiFetch, setTokens, clearTokens } from "./client"
-import type { AdminMetrics, AdminSubscribersResponse, LoginResponse, MeResponse } from "./types"
+import type {
+  AdminMetrics,
+  AdminSubscriberDetail,
+  AdminSubscribersResponse,
+  LoginResponse,
+  MeResponse,
+} from "./types"
 
 export async function login(email: string, password: string): Promise<LoginResponse> {
   const data = await apiFetch<LoginResponse>("/auth/login", {
@@ -33,6 +39,10 @@ export async function fetchAdminSubscribers(params: {
   if (params.size != null) sp.set("size", String(params.size))
   const qs = sp.toString()
   return apiFetch<AdminSubscribersResponse>(`/admin/subscribers${qs ? `?${qs}` : ""}`)
+}
+
+export async function fetchAdminSubscriberDetail(userId: number): Promise<AdminSubscriberDetail> {
+  return apiFetch<AdminSubscriberDetail>(`/admin/subscribers/${userId}`)
 }
 
 export function logout() {

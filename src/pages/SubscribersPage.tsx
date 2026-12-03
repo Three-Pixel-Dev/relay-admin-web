@@ -3,6 +3,7 @@ import { fetchAdminSubscribers, logout } from "../api/admin"
 import { ApiError } from "../api/client"
 import type { AdminSubscriberRow, AdminSubscribersResponse } from "../api/types"
 import { AdminShell, type AdminPage } from "../components/AdminShell"
+import { SubscriberDetailPage } from "./SubscriberDetailPage"
 
 type Props = {
   name: string
@@ -14,7 +15,11 @@ type Props = {
 type StatusFilter = "all" | "ACTIVE" | "TRIALING" | "PAST_DUE" | "CANCELED" | "EXPIRED"
 type PlanFilter = "all" | "SIX_MONTHS" | "YEARLY"
 
-const STATUS_FILTERS: { id: StatusFilter; label: string; summaryKey?: keyof AdminSubscribersResponse["summary"] }[] = [
+const STATUS_FILTERS: {
+  id: StatusFilter
+  label: string
+  summaryKey?: keyof AdminSubscribersResponse["summary"]
+}[] = [
   { id: "all", label: "All", summaryKey: "total" },
   { id: "ACTIVE", label: "Active", summaryKey: "active" },
   { id: "TRIALING", label: "Trialing", summaryKey: "trialing" },
@@ -48,10 +53,6 @@ function statusChipClass(status: string): string {
       return "chip sky"
     case "PAST_DUE":
       return "chip coral"
-    case "CANCELED":
-      return "chip"
-    case "EXPIRED":
-      return "chip"
     default:
       return "chip"
   }
@@ -86,6 +87,7 @@ function initials(row: AdminSubscriberRow): string {
 }
 
 export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
   const [q, setQ] = useState("")
   const [draftQ, setDraftQ] = useState("")
   const [status, setStatus] = useState<StatusFilter>("all")
@@ -134,6 +136,19 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
     return `${from}–${to} of ${data.total.toLocaleString()}`
   }, [data])
 
+  if (selectedUserId != null) {
+    return (
+      <SubscriberDetailPage
+        userId={selectedUserId}
+        name={name}
+        email={email}
+        onLogout={onLogout}
+        onNavigate={onNavigate}
+        onBack={() => setSelectedUserId(null)}
+      />
+    )
+  }
+
   function handleLogout() {
     logout()
     onLogout()
@@ -169,7 +184,7 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
       <div className="between page-head">
         <div>
           <h1 className="page-title">Subscribers</h1>
-          <p className="muted page-lead">Who pays, which plan, and when renewals land.</p>
+          <p className="muted page-lead">One row per user. Open someone to see their billing history.</p>
         </div>
       </div>
 
@@ -232,30 +247,35 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
             <thead>
               <tr>
                 <th>Subscriber</th>
-                <th>Plan</th>
+                <th>Current plan</th>
                 <th>Status</th>
                 <th>Period ends</th>
                 <th>Joined</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               {loading && !data ? (
                 <tr>
-                  <td colSpan={5} className="muted">
+                  <td colSpan={6} className="muted">
                     Loading subscribers…
                   </td>
                 </tr>
               ) : null}
               {!loading && data && data.items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="empty-cell">
+                  <td colSpan={6} className="empty-cell">
                     <b>No subscribers match</b>
                     <span className="muted small">Try another search or clear filters.</span>
                   </td>
                 </tr>
               ) : null}
               {data?.items.map((row) => (
-                <tr key={row.subscriptionId}>
+                <tr
+                  key={row.userId}
+                  className="row-click"
+                  onClick={() => setSelectedUserId(row.userId)}
+                >
                   <td>
                     <div className="person">
                       <span className="avatar" aria-hidden>
@@ -266,6 +286,9 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
                         <span className="muted small">
                           {row.email}
                           {row.googleLinked ? " · Google" : ""}
+                          {row.subscriptionCount > 1
+                            ? ` · ${row.subscriptionCount} subscriptions`
+                            : ""}
                         </span>
                       </div>
                     </div>
@@ -287,7 +310,8 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
                       ) : null}
                     </div>
                   </td>
-                  <td>{fmtDate(row.createdAt)}</td>
+                  <td>{fmtDate(row.joinedAt)}</td>
+                  <td className="row-action">View</td>
                 </tr>
               ))}
             </tbody>
