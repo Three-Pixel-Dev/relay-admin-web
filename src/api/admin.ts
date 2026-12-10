@@ -1,6 +1,7 @@
-import { apiFetch, setTokens, clearTokens } from "./client"
+import { apiFetch, apiFetchMessage, setTokens, clearTokens } from "./client"
 import type {
   AdminMetrics,
+  AdminSubscriberAction,
   AdminSubscriberDetail,
   AdminSubscribersResponse,
   LoginResponse,
@@ -43,6 +44,18 @@ export async function fetchAdminSubscribers(params: {
 
 export async function fetchAdminSubscriberDetail(userId: number): Promise<AdminSubscriberDetail> {
   return apiFetch<AdminSubscriberDetail>(`/admin/subscribers/${userId}`)
+}
+
+export async function applyAdminSubscriberAction(
+  userId: number,
+  action: AdminSubscriberAction,
+  extra?: { days?: number; plan?: string }
+): Promise<{ detail: AdminSubscriberDetail; message: string }> {
+  const result = await apiFetchMessage<AdminSubscriberDetail>(`/admin/subscribers/${userId}/actions`, {
+    method: "POST",
+    body: JSON.stringify({ action, days: extra?.days, plan: extra?.plan }),
+  })
+  return { detail: result.data, message: result.message }
 }
 
 export function logout() {

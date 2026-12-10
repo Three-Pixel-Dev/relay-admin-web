@@ -85,6 +85,12 @@ export function DashboardPage({ name, email, onLogout, onNavigate }: Props) {
           />
         </button>
         <MetricTile
+          label="Subscription revenue"
+          value={metrics?.subscriptionRevenue ?? "—"}
+          loading={loading}
+          hint="Paddle and Stripe payments. Refunds and free test plans are excluded."
+        />
+        <MetricTile
           label="Products built (30 d)"
           value={fmtCount(metrics?.productsBuilt)}
           loading={loading}

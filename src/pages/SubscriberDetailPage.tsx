@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
-import { fetchAdminSubscriberDetail, logout } from "../api/admin"
+import { applyAdminSubscriberAction, fetchAdminSubscriberDetail, logout } from "../api/admin"
 import { ApiError } from "../api/client"
-import type { AdminSubscriberDetail } from "../api/types"
+import type { AdminSubscriberAction, AdminSubscriberDetail } from "../api/types"
 import { AdminShell, type AdminPage } from "../components/AdminShell"
 
 type Props = {
@@ -55,9 +55,27 @@ function statusLabel(status: string): string {
       return "Canceled"
     case "EXPIRED":
       return "Expired"
+    case "NONE":
+      return "No plan"
     default:
-      return status || "—"
+      return status || "No plan"
   }
+}
+
+function moneyLabel(amount?: string | null, kind?: string | null): string {
+  if (!amount) return "—"
+  const value = `$${amount}`
+  if (kind === "list") return `${value} list price`
+  if (kind === "free") return `${value} free`
+  if (kind === "paid") return `${value} paid`
+  return value
+}
+
+function providerLabel(provider?: string | null): string {
+  if (provider === "PADDLE") return "Paddle"
+  if (provider === "STRIPE") return "Stripe"
+  if (provider === "FREE") return "Free access"
+  return provider || "—"
 }
 
 function displayName(detail: AdminSubscriberDetail): string {
@@ -82,6 +100,10 @@ export function SubscriberDetailPage({
   const [data, setData] = useState<AdminSubscriberDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [acting, setActing] = useState(false)
+  const [extendDays, setExtendDays] = useState(30)
+  const [freePlan, setFreePlan] = useState("SIX_MONTHS")
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -107,6 +129,31 @@ export function SubscriberDetailPage({
   useEffect(() => {
     void load()
   }, [load])
+
+  async function runAction(action: AdminSubscriberAction, confirmText: string) {
+    if (!window.confirm(confirmText)) return
+    setActing(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const result = await applyAdminSubscriberAction(userId, action, {
+        days: extendDays,
+        plan: freePlan,
+      })
+      setData(result.detail)
+      setNotice(result.message)
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Action failed"
+      setError(msg)
+    } finally {
+      setActing(false)
+    }
+  }
 
   function handleLogout() {
     logout()
@@ -136,6 +183,11 @@ export function SubscriberDetailPage({
           {error}
         </div>
       ) : null}
+      {notice ? (
+        <div className="note" style={{ marginBottom: 18 }}>
+          {notice}
+        </div>
+      ) : null}
 
       {loading && !data ? (
         <p className="muted">Loading subscriber…</p>
@@ -155,6 +207,7 @@ export function SubscriberDetailPage({
                 <p className="muted">
                   {data.email}
                   {data.googleLinked ? " · Google" : ""}
+                  {data.current.blocked ? " · Blocked" : ""}
                 </p>
               </div>
             </div>
@@ -182,6 +235,103 @@ export function SubscriberDetailPage({
                 <span className="muted small">Subscriptions</span>
                 <b>{data.history.length}</b>
               </div>
+              <div>
+                <span className="muted small">Amount</span>
+                <b>{moneyLabel(data.current.amountUsd, data.current.amountKind)}</b>
+              </div>
+              <div>
+                <span className="muted small">Payment provider</span>
+                <b>{providerLabel(data.current.paymentProvider)}</b>
+              </div>
+              <div>
+                <span className="muted small">Payment reference</span>
+                <b className="ref">{data.current.paymentReference || "—"}</b>
+              </div>
+            </div>
+
+            <div className="action-row">
+              <button
+                type="button"
+                className="btn ghost"
+                disabled={acting}
+                onClick={() => void runAction("cancel", "Cancel this subscription?")}
+              >
+                Cancel
+              </button>
+              <label className="inline-filter">
+                Days
+                <input
+                  type="number"
+                  min={1}
+                  max={3650}
+                  value={extendDays}
+                  onChange={(e) => setExtendDays(Number(e.target.value) || 30)}
+                />
+              </label>
+              <button
+                type="button"
+                className="btn ghost"
+                disabled={acting}
+                onClick={() =>
+                  void runAction("extend", `Extend access by ${extendDays} days?`)
+                }
+              >
+                Extend
+              </button>
+              <button
+                type="button"
+                className="btn danger"
+                disabled={acting}
+                onClick={() =>
+                  void runAction(
+                    "refund",
+                    "Mark this payment refunded and cancel access? A Paddle refund is sent when the reference is a Paddle transaction."
+                  )
+                }
+              >
+                Refund
+              </button>
+              {data.current.blocked ? (
+                <button
+                  type="button"
+                  className="btn ghost"
+                  disabled={acting}
+                  onClick={() => void runAction("unblock", "Unblock this user?")}
+                >
+                  Unblock
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn danger"
+                  disabled={acting}
+                  onClick={() =>
+                    void runAction("block", "Block this user and sign them out?")
+                  }
+                >
+                  Block
+                </button>
+              )}
+              <label className="inline-filter">
+                Free plan
+                <select value={freePlan} onChange={(e) => setFreePlan(e.target.value)}>
+                  <option value="SIX_MONTHS">6 months</option>
+                  <option value="YEARLY">Yearly</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                className="btn sun"
+                disabled={acting}
+                onClick={() =>
+                  void runAction(
+                    "free_access",
+                    "Replace the current plan with free access?"
+                  )
+                }
+              >
+                Free access
+              </button>
             </div>
           </section>
 
@@ -201,6 +351,8 @@ export function SubscriberDetailPage({
                   <tr>
                     <th>Started</th>
                     <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Payment reference</th>
                     <th>Status</th>
                     <th>Period</th>
                     <th>Canceled</th>
@@ -211,6 +363,16 @@ export function SubscriberDetailPage({
                     <tr key={item.subscriptionId}>
                       <td>{fmtDate(item.createdAt)}</td>
                       <td>{planLabel(item.plan)}</td>
+                      <td>{moneyLabel(item.amountUsd, item.amountKind)}</td>
+                      <td>
+                        <div className="stack-tiny">
+                          <span>{providerLabel(item.paymentProvider)}</span>
+                          <span className="muted small ref">{item.paymentReference || "—"}</span>
+                          {item.refundedAt ? (
+                            <span className="muted small">Refunded {fmtDate(item.refundedAt)}</span>
+                          ) : null}
+                        </div>
+                      </td>
                       <td>
                         <span className={statusChipClass(item.status)}>
                           {statusLabel(item.status)}

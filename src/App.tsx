@@ -10,10 +10,48 @@ import "./App.css"
 
 type Session = { name: string; email: string } | null
 
+type Route = { page: AdminPage; userId: number | null }
+
+function readRestoredPath(): string {
+  const saved = sessionStorage.getItem("relay-admin-path")
+  if (!saved) return window.location.pathname
+  sessionStorage.removeItem("relay-admin-path")
+  window.history.replaceState({}, "", saved)
+  return saved
+}
+
+export function parseAdminPath(pathname: string): Route {
+  const path = pathname.replace(/\/+$/, "") || "/"
+  const detail = path.match(/^\/subscribers\/(\d+)$/)
+  if (detail) return { page: "subscribers", userId: Number(detail[1]) }
+  if (path === "/subscribers") return { page: "subscribers", userId: null }
+  return { page: "metrics", userId: null }
+}
+
+function pathFor(route: Route): string {
+  if (route.page === "subscribers" && route.userId != null) return `/subscribers/${route.userId}`
+  if (route.page === "subscribers") return "/subscribers"
+  return "/"
+}
+
 export default function App() {
   const [session, setSession] = useState<Session>(null)
   const [booting, setBooting] = useState(true)
-  const [page, setPage] = useState<AdminPage>("metrics")
+  const [route, setRoute] = useState<Route>(() => parseAdminPath(readRestoredPath()))
+
+  useEffect(() => {
+    const onPop = () => setRoute(parseAdminPath(window.location.pathname))
+    window.addEventListener("popstate", onPop)
+    return () => window.removeEventListener("popstate", onPop)
+  }, [])
+
+  function go(next: Route) {
+    const path = pathFor(next)
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path)
+    }
+    setRoute(next)
+  }
 
   useEffect(() => {
     const token = getAccessToken()
@@ -50,20 +88,22 @@ export default function App() {
     return (
       <LoginPage
         onSuccess={(name, email) => {
-          setPage("metrics")
+          go({ page: "metrics", userId: null })
           setSession({ name, email })
         }}
       />
     )
   }
 
-  if (page === "subscribers") {
+  if (route.page === "subscribers") {
     return (
       <SubscribersPage
         name={session.name}
         email={session.email}
+        userId={route.userId}
         onLogout={() => setSession(null)}
-        onNavigate={setPage}
+        onNavigate={(page) => go({ page, userId: null })}
+        onOpenUser={(userId) => go({ page: "subscribers", userId })}
       />
     )
   }
@@ -73,7 +113,7 @@ export default function App() {
       name={session.name}
       email={session.email}
       onLogout={() => setSession(null)}
-      onNavigate={setPage}
+      onNavigate={(page) => go({ page, userId: null })}
     />
   )
 }
