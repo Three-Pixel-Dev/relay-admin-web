@@ -14,7 +14,7 @@ type Props = {
   onOpenUser: (userId: number) => void
 }
 
-type StatusFilter = "all" | "ACTIVE" | "TRIALING" | "PAST_DUE" | "CANCELED" | "EXPIRED" | "NONE"
+type StatusFilter = "all" | "ACTIVE" | "PAST_DUE" | "CANCELED" | "EXPIRED" | "NONE"
 type PlanFilter = "all" | "SIX_MONTHS" | "YEARLY"
 
 const STATUS_FILTERS: {
@@ -24,7 +24,6 @@ const STATUS_FILTERS: {
 }[] = [
   { id: "all", label: "All", summaryKey: "total" },
   { id: "ACTIVE", label: "Active", summaryKey: "active" },
-  { id: "TRIALING", label: "Trialing", summaryKey: "trialing" },
   { id: "PAST_DUE", label: "Past due", summaryKey: "pastDue" },
   { id: "CANCELED", label: "Canceled", summaryKey: "canceled" },
   { id: "EXPIRED", label: "Expired", summaryKey: "expired" },
