@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>RelayGuy Admin</title>
+    <script>
+      var path = location.pathname + location.search + location.hash
+      if (path && path !== "/") {
+        sessionStorage.setItem("relay-admin-path", path)
+      }
+      location.replace("/")
+    </script>
+  </head>
+  <body></body>
+</html>

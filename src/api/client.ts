@@ -58,3 +58,25 @@ export async function apiFetch<T>(
   }
   return json.data as T
 }
+
+export async function apiFetchMessage<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<{ data: T; message: string }> {
+  const headers = new Headers(init.headers)
+  if (!headers.has("Content-Type") && init.body) {
+    headers.set("Content-Type", "application/json")
+  }
+  const token = getAccessToken()
+  if (token) headers.set("Authorization", `Bearer ${token}`)
+
+  const res = await fetch(`${getApiBase()}${path}`, { ...init, headers })
+  const json = (await res.json().catch(() => null)) as Envelope<T> | null
+  if (!json || typeof json !== "object") {
+    throw new ApiError(res.ok ? "Empty response" : `HTTP ${res.status}`, res.status)
+  }
+  if (!json.success) {
+    throw new ApiError(json.message || "Request failed", Number(json.code) || res.status)
+  }
+  return { data: json.data as T, message: json.message || "Saved" }
+}

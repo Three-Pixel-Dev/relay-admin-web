@@ -228,6 +228,28 @@
   background: transparent;
 }
 
+.btn.danger {
+  background: transparent;
+  border-color: #e7b2b2;
+  color: #9a3b3b;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  margin-top: 8px;
+}
+
+.action-row .inline-filter input {
+  width: 88px;
+}
+
+.ref {
+  word-break: break-all;
+}
+
 .btn.ghost:hover {
   background: var(--ink-2);
 }

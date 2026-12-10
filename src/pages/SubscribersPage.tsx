@@ -8,11 +8,13 @@ import { SubscriberDetailPage } from "./SubscriberDetailPage"
 type Props = {
   name: string
   email: string
+  userId: number | null
   onLogout: () => void
   onNavigate: (page: AdminPage) => void
+  onOpenUser: (userId: number) => void
 }
 
-type StatusFilter = "all" | "ACTIVE" | "TRIALING" | "PAST_DUE" | "CANCELED" | "EXPIRED"
+type StatusFilter = "all" | "ACTIVE" | "TRIALING" | "PAST_DUE" | "CANCELED" | "EXPIRED" | "NONE"
 type PlanFilter = "all" | "SIX_MONTHS" | "YEARLY"
 
 const STATUS_FILTERS: {
@@ -26,6 +28,7 @@ const STATUS_FILTERS: {
   { id: "PAST_DUE", label: "Past due", summaryKey: "pastDue" },
   { id: "CANCELED", label: "Canceled", summaryKey: "canceled" },
   { id: "EXPIRED", label: "Expired", summaryKey: "expired" },
+  { id: "NONE" as StatusFilter, label: "No plan", summaryKey: "none" },
 ]
 
 function fmtDate(value?: string | null): string {
@@ -70,8 +73,10 @@ function statusLabel(status: string): string {
       return "Canceled"
     case "EXPIRED":
       return "Expired"
+    case "NONE":
+      return "No plan"
     default:
-      return status || "—"
+      return status || "No plan"
   }
 }
 
@@ -86,8 +91,7 @@ function initials(row: AdminSubscriberRow): string {
   return base.slice(0, 2).toUpperCase()
 }
 
-export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
+export function SubscribersPage({ name, email, userId, onLogout, onNavigate, onOpenUser }: Props) {
   const [q, setQ] = useState("")
   const [draftQ, setDraftQ] = useState("")
   const [status, setStatus] = useState<StatusFilter>("all")
@@ -136,15 +140,15 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
     return `${from}–${to} of ${data.total.toLocaleString()}`
   }, [data])
 
-  if (selectedUserId != null) {
+  if (userId != null) {
     return (
       <SubscriberDetailPage
-        userId={selectedUserId}
+        userId={userId}
         name={name}
         email={email}
         onLogout={onLogout}
         onNavigate={onNavigate}
-        onBack={() => setSelectedUserId(null)}
+        onBack={() => onNavigate("subscribers")}
       />
     )
   }
@@ -184,7 +188,9 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
       <div className="between page-head">
         <div>
           <h1 className="page-title">Subscribers</h1>
-          <p className="muted page-lead">One row per user. Open someone to see their billing history.</p>
+          <p className="muted page-lead">
+            Every account. People who have not bought a plan show as No plan.
+          </p>
         </div>
       </div>
 
@@ -274,7 +280,7 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
                 <tr
                   key={row.userId}
                   className="row-click"
-                  onClick={() => setSelectedUserId(row.userId)}
+                  onClick={() => onOpenUser(row.userId)}
                 >
                   <td>
                     <div className="person">
@@ -286,6 +292,7 @@ export function SubscribersPage({ name, email, onLogout, onNavigate }: Props) {
                         <span className="muted small">
                           {row.email}
                           {row.googleLinked ? " · Google" : ""}
+                          {row.blocked ? " · Blocked" : ""}
                           {row.subscriptionCount > 1
                             ? ` · ${row.subscriptionCount} subscriptions`
                             : ""}

@@ -44,6 +44,8 @@ export interface AdminMetrics {
   outreachSent: number
   replyRate: string
   partnerLive: number
+  /** Paid Paddle and Stripe total, refunds excluded. */
+  subscriptionRevenue: string
   youtube: YoutubeContext
 }
 
@@ -54,6 +56,7 @@ export interface AdminSubscriberRow {
   email: string
   googleLinked: boolean
   joinedAt: string | null
+  blocked: boolean
   subscriptionCount: number
   latestSubscriptionId: number | null
   plan: string
@@ -61,6 +64,12 @@ export interface AdminSubscriberRow {
   cancelAtPeriodEnd: boolean
   currentPeriodEnd: string | null
   canceledAt: string | null
+  amountUsd: string | null
+  /** paid, list, free, or none */
+  amountKind: string | null
+  paymentProvider: string | null
+  paymentReference: string | null
+  refundedAt: string | null
 }
 
 export interface AdminSubscriptionHistoryItem {
@@ -72,6 +81,11 @@ export interface AdminSubscriptionHistoryItem {
   currentPeriodEnd: string | null
   canceledAt: string | null
   createdAt: string | null
+  amountUsd: string | null
+  amountKind: string | null
+  paymentProvider: string | null
+  paymentReference: string | null
+  refundedAt: string | null
 }
 
 export interface AdminSubscriberDetail {
@@ -97,8 +111,17 @@ export interface AdminSubscribersResponse {
     pastDue: number
     canceled: number
     expired: number
+    none: number
   }
 }
+
+export type AdminSubscriberAction =
+  | "cancel"
+  | "extend"
+  | "refund"
+  | "block"
+  | "unblock"
+  | "free_access"
 
 export function isAdminRole(role: string | undefined | null): boolean {
   return (role || "").toUpperCase() === "ADMIN"
