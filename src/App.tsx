@@ -5,6 +5,7 @@ import { isAdminRole } from "./api/types"
 import type { AdminPage } from "./components/AdminShell"
 import { DashboardPage } from "./pages/DashboardPage"
 import { LoginPage } from "./pages/LoginPage"
+import { SalesPage } from "./pages/SalesPage"
 import { SubscribersPage } from "./pages/SubscribersPage"
 import "./App.css"
 
@@ -25,12 +26,14 @@ export function parseAdminPath(pathname: string): Route {
   const detail = path.match(/^\/subscribers\/(\d+)$/)
   if (detail) return { page: "subscribers", userId: Number(detail[1]) }
   if (path === "/subscribers") return { page: "subscribers", userId: null }
+  if (path === "/sales") return { page: "sales", userId: null }
   return { page: "metrics", userId: null }
 }
 
 function pathFor(route: Route): string {
   if (route.page === "subscribers" && route.userId != null) return `/subscribers/${route.userId}`
   if (route.page === "subscribers") return "/subscribers"
+  if (route.page === "sales") return "/sales"
   return "/"
 }
 
@@ -104,6 +107,17 @@ export default function App() {
         onLogout={() => setSession(null)}
         onNavigate={(page) => go({ page, userId: null })}
         onOpenUser={(userId) => go({ page: "subscribers", userId })}
+      />
+    )
+  }
+
+  if (route.page === "sales") {
+    return (
+      <SalesPage
+        name={session.name}
+        email={session.email}
+        onLogout={() => setSession(null)}
+        onNavigate={(page) => go({ page, userId: null })}
       />
     )
   }

@@ -1,6 +1,7 @@
 import { apiFetch, apiFetchMessage, setTokens, clearTokens } from "./client"
 import type {
   AdminMetrics,
+  AdminSalesResponse,
   AdminSubscriberAction,
   AdminSubscriberDetail,
   AdminSubscribersResponse,
@@ -23,6 +24,10 @@ export async function fetchMe(): Promise<MeResponse> {
 
 export async function fetchAdminMetrics(): Promise<AdminMetrics> {
   return apiFetch<AdminMetrics>("/admin/metrics")
+}
+
+export async function fetchAdminSales(): Promise<AdminSalesResponse> {
+  return apiFetch<AdminSalesResponse>("/admin/sales")
 }
 
 export async function fetchAdminSubscribers(params: {
