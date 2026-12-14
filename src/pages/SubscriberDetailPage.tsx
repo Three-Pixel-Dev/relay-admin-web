@@ -254,7 +254,12 @@ export function SubscriberDetailPage({
                 type="button"
                 className="btn ghost"
                 disabled={acting}
-                onClick={() => void runAction("cancel", "Cancel this subscription?")}
+                onClick={() =>
+                  void runAction(
+                    "cancel",
+                    "Cancel this subscription? A Paddle subscription is canceled immediately."
+                  )
+                }
               >
                 Cancel
               </button>
@@ -273,7 +278,10 @@ export function SubscriberDetailPage({
                 className="btn ghost"
                 disabled={acting}
                 onClick={() =>
-                  void runAction("extend", `Extend access by ${extendDays} days?`)
+                  void runAction(
+                    "extend",
+                    `Extend access by ${extendDays} days? A Paddle subscription's next bill moves with it.`
+                  )
                 }
               >
                 Extend
@@ -285,7 +293,7 @@ export function SubscriberDetailPage({
                 onClick={() =>
                   void runAction(
                     "refund",
-                    "Mark this payment refunded and cancel access? A Paddle refund is sent when the reference is a Paddle transaction."
+                    "Refund this payment on Paddle and cancel access?"
                   )
                 }
               >
@@ -306,7 +314,10 @@ export function SubscriberDetailPage({
                   className="btn danger"
                   disabled={acting}
                   onClick={() =>
-                    void runAction("block", "Block this user and sign them out?")
+                    void runAction(
+                      "block",
+                      "Block this user, sign them out, and cancel their Paddle subscription?"
+                    )
                   }
                 >
                   Block

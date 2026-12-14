@@ -44,8 +44,10 @@ export interface AdminMetrics {
   outreachSent: number
   replyRate: string
   partnerLive: number
-  /** Paid Paddle and Stripe total, refunds excluded. */
+  /** Paid Paddle and Stripe total that was actually charged, refunds excluded. */
   subscriptionRevenue: string
+  whopSales: number
+  whopRevenue: string
   youtube: YoutubeContext
 }
 
@@ -65,7 +67,7 @@ export interface AdminSubscriberRow {
   currentPeriodEnd: string | null
   canceledAt: string | null
   amountUsd: string | null
-  /** paid, list, free, or none */
+  /** paid, free, or none */
   amountKind: string | null
   paymentProvider: string | null
   paymentReference: string | null
@@ -122,6 +124,23 @@ export type AdminSubscriberAction =
   | "block"
   | "unblock"
   | "free_access"
+
+export interface AdminSaleRow {
+  orderId: number
+  productId: number | null
+  productName: string
+  sellerEmail: string
+  amountUsd: string
+  source: string
+  externalId: string
+  orderedAt: string | null
+}
+
+export interface AdminSalesResponse {
+  revenueUsd: string
+  count: number
+  items: AdminSaleRow[]
+}
 
 export function isAdminRole(role: string | undefined | null): boolean {
   return (role || "").toUpperCase() === "ADMIN"

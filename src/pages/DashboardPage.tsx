@@ -88,7 +88,7 @@ export function DashboardPage({ name, email, onLogout, onNavigate }: Props) {
           label="Subscription revenue"
           value={metrics?.subscriptionRevenue ?? "—"}
           loading={loading}
-          hint="Paddle and Stripe payments. Refunds and free test plans are excluded."
+          hint="Charged Paddle and Stripe totals. Catalog prices are not counted."
         />
         <MetricTile
           label="Products built (30 d)"
@@ -115,6 +115,16 @@ export function DashboardPage({ name, email, onLogout, onNavigate }: Props) {
           loading={loading}
         />
         <MetricTile label="Reply rate" value={metrics?.replyRate ?? "—"} loading={loading} />
+        <button type="button" className="tile-btn" onClick={() => onNavigate("sales")}>
+          <MetricTile
+            label="Whop sales"
+            value={metrics?.whopRevenue ?? "—"}
+            loading={loading}
+            hint={
+              metrics ? `${fmtCount(metrics.whopSales)} product payments` : "Open Whop product sales"
+            }
+          />
+        </button>
         <MetricTile
           label="Partner products live"
           value={fmtCount(metrics?.partnerLive)}
