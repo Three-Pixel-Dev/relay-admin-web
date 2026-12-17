@@ -71,6 +71,12 @@ function moneyLabel(amount?: string | null, kind?: string | null): string {
   return value
 }
 
+function refundLabel(refundedAt?: string | null, refundRequestedAt?: string | null): string {
+  if (refundedAt) return `Refunded ${fmtDate(refundedAt)}`
+  if (refundRequestedAt) return `Refund requested ${fmtDate(refundRequestedAt)}`
+  return "—"
+}
+
 function providerLabel(provider?: string | null): string {
   if (provider === "PADDLE") return "Paddle"
   if (provider === "STRIPE") return "Stripe"
@@ -250,6 +256,10 @@ export function SubscriberDetailPage({
                 <span className="muted small">Payment reference</span>
                 <b className="ref">{data.current.paymentReference || "—"}</b>
               </div>
+              <div>
+                <span className="muted small">Refund</span>
+                <b>{refundLabel(data.current.refundedAt, data.current.refundRequestedAt)}</b>
+              </div>
             </div>
 
             <p className="muted small">
@@ -273,7 +283,7 @@ export function SubscriberDetailPage({
               <button
                 type="button"
                 className="btn danger"
-                disabled={acting || Boolean(data.current.refundedAt)}
+                disabled={acting || Boolean(data.current.refundedAt || data.current.refundRequestedAt)}
                 onClick={() =>
                   void runAction(
                     "cancel_now_refund",
@@ -388,6 +398,10 @@ export function SubscriberDetailPage({
                           <span className="muted small ref">{item.paymentReference || "—"}</span>
                           {item.refundedAt ? (
                             <span className="muted small">Refunded {fmtDate(item.refundedAt)}</span>
+                          ) : item.refundRequestedAt ? (
+                            <span className="muted small">
+                              Refund requested {fmtDate(item.refundRequestedAt)}
+                            </span>
                           ) : null}
                         </div>
                       </td>

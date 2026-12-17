@@ -75,6 +75,8 @@ export interface AdminSubscriberRow {
   paymentProvider: string | null
   paymentReference: string | null
   refundedAt: string | null
+  /** Set while Paddle has not approved the refund yet. */
+  refundRequestedAt?: string | null
 }
 
 export interface AdminSubscriptionHistoryItem {
@@ -91,6 +93,8 @@ export interface AdminSubscriptionHistoryItem {
   paymentProvider: string | null
   paymentReference: string | null
   refundedAt: string | null
+  /** Set while Paddle has not approved the refund yet. */
+  refundRequestedAt?: string | null
 }
 
 export interface AdminSubscriberDetail {

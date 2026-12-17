@@ -307,6 +307,11 @@ export function SubscribersPage({ name, email, userId, onLogout, onNavigate, onO
                     {row.cancelAtPeriodEnd ? (
                       <span className="chip coral tiny">Ends period</span>
                     ) : null}
+                    {row.refundedAt ? (
+                      <span className="chip tiny">Refunded</span>
+                    ) : row.refundRequestedAt ? (
+                      <span className="chip coral tiny">Refund requested</span>
+                    ) : null}
                   </td>
                   <td>
                     <div className="stack-tiny">
