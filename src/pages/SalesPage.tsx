@@ -74,7 +74,10 @@ export function SalesPage({ name, email, onLogout, onNavigate }: Props) {
         <div>
           <h1 className="page-title">Whop sales</h1>
           <p className="muted page-lead">
-            Product payments Whop sent to RelayGuy. {data ? `${data.revenueUsd} across ${data.count.toLocaleString()} sales.` : ""}
+            Product payments Whop sent to RelayGuy.{" "}
+            {data
+              ? `Gross ${data.revenueUsd} · Net ${data.netRevenueUsd ?? "—"} across ${data.count.toLocaleString()} sales.`
+              : ""}
           </p>
         </div>
       </div>
@@ -93,21 +96,22 @@ export function SalesPage({ name, email, onLogout, onNavigate }: Props) {
                 <th>When</th>
                 <th>Product</th>
                 <th>Seller</th>
-                <th>Amount</th>
+                <th>Gross</th>
+                <th>Net</th>
                 <th>Source</th>
               </tr>
             </thead>
             <tbody>
               {loading && !data ? (
                 <tr>
-                  <td colSpan={5} className="muted">
+                  <td colSpan={6} className="muted">
                     Loading sales…
                   </td>
                 </tr>
               ) : null}
               {!loading && data && data.items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="empty-cell">
+                  <td colSpan={6} className="empty-cell">
                     <b>No Whop sales yet</b>
                     <span className="muted small">
                       A sale shows up here after Whop sends the payment webhook.
@@ -128,6 +132,7 @@ export function SalesPage({ name, email, onLogout, onNavigate }: Props) {
                   </td>
                   <td>{row.sellerEmail || "—"}</td>
                   <td>${row.amountUsd}</td>
+                  <td>{row.netAmountUsd ? `$${row.netAmountUsd}` : "—"}</td>
                   <td>{row.source || "Whop"}</td>
                 </tr>
               ))}

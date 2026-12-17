@@ -118,7 +118,11 @@ export function DashboardPage({ name, email, onLogout, onNavigate }: Props) {
         <button type="button" className="tile-btn" onClick={() => onNavigate("sales")}>
           <MetricTile
             label="Whop sales"
-            value={metrics?.whopRevenue ?? "—"}
+            value={
+              metrics
+                ? `Gross ${metrics.whopRevenue} · Net ${metrics.whopNetRevenue ?? "—"}`
+                : "—"
+            }
             loading={loading}
             hint={
               metrics ? `${fmtCount(metrics.whopSales)} product payments` : "Open Whop product sales"

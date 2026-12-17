@@ -47,7 +47,10 @@ export interface AdminMetrics {
   /** Paid Paddle and Stripe total that was actually charged, refunds excluded. */
   subscriptionRevenue: string
   whopSales: number
+  /** Gross customer payments. */
   whopRevenue: string
+  /** Creator payout after Whop fees. Null until every sale has a recorded payout. */
+  whopNetRevenue?: string | null
   youtube: YoutubeContext
 }
 
@@ -131,6 +134,7 @@ export interface AdminSaleRow {
   productName: string
   sellerEmail: string
   amountUsd: string
+  netAmountUsd?: string | null
   source: string
   externalId: string
   orderedAt: string | null
@@ -138,6 +142,7 @@ export interface AdminSaleRow {
 
 export interface AdminSalesResponse {
   revenueUsd: string
+  netRevenueUsd?: string | null
   count: number
   items: AdminSaleRow[]
 }
