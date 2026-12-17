@@ -226,6 +226,9 @@ export function SubscriberDetailPage({
                 <span className={statusChipClass(data.current.status)}>
                   {statusLabel(data.current.status)}
                 </span>
+                {data.current.cancelAtPeriodEnd ? (
+                  <span className="chip coral tiny">Ends period</span>
+                ) : null}
               </div>
               <div>
                 <span className="muted small">Period ends</span>
@@ -249,19 +252,36 @@ export function SubscriberDetailPage({
               </div>
             </div>
 
+            <p className="muted small">
+              Cancel at period end is the default. Access stays on until the period ends, and nothing is refunded.
+              Cancel now ends access immediately and refunds the Paddle payment.
+            </p>
             <div className="action-row">
               <button
                 type="button"
-                className="btn ghost"
-                disabled={acting}
+                className="btn sun"
+                disabled={acting || data.current.cancelAtPeriodEnd}
                 onClick={() =>
                   void runAction(
                     "cancel",
-                    "Cancel this subscription? A Paddle subscription is canceled immediately."
+                    "Cancel at period end? The subscription stays active until the current period ends. No refund. The user keeps the remaining paid days."
                   )
                 }
               >
-                Cancel
+                Cancel at period end
+              </button>
+              <button
+                type="button"
+                className="btn danger"
+                disabled={acting || Boolean(data.current.refundedAt)}
+                onClick={() =>
+                  void runAction(
+                    "cancel_now_refund",
+                    "Cancel now and refund this payment on Paddle? Access ends immediately."
+                  )
+                }
+              >
+                Cancel now + refund
               </button>
               <label className="inline-filter">
                 Days
@@ -285,19 +305,6 @@ export function SubscriberDetailPage({
                 }
               >
                 Extend
-              </button>
-              <button
-                type="button"
-                className="btn danger"
-                disabled={acting}
-                onClick={() =>
-                  void runAction(
-                    "refund",
-                    "Refund this payment on Paddle and cancel access?"
-                  )
-                }
-              >
-                Refund
               </button>
               {data.current.blocked ? (
                 <button

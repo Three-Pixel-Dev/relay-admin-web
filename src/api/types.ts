@@ -122,6 +122,8 @@ export interface AdminSubscribersResponse {
 
 export type AdminSubscriberAction =
   | "cancel"
+  | "cancel_at_period_end"
+  | "cancel_now_refund"
   | "extend"
   | "refund"
   | "block"
